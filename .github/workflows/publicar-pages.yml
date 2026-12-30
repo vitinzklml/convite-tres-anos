@@ -165,21 +165,21 @@ jobs:
           )
 
           back_cleanup = (
-              " if(storyRainTimer){\\n"
-              "  window.clearInterval(storyRainTimer);\\n"
-              "  storyRainTimer=null;\\n"
-              " }\\n"
+              " if(storyRainTimer){\n"
+              "  window.clearInterval(storyRainTimer);\n"
+              "  storyRainTimer=null;\n"
+              " }\n"
               " heartLayer.innerHTML='';"
           )
           back_cleanup_new = (
-              " if(storyRainTimer){\\n"
-              "  window.clearInterval(storyRainTimer);\\n"
-              "  storyRainTimer=null;\\n"
-              " }\\n"
-              " if(confettiRainTimer){\\n"
-              "  window.clearInterval(confettiRainTimer);\\n"
-              "  confettiRainTimer=null;\\n"
-              " }\\n"
+              " if(storyRainTimer){\n"
+              "  window.clearInterval(storyRainTimer);\n"
+              "  storyRainTimer=null;\n"
+              " }\n"
+              " if(confettiRainTimer){\n"
+              "  window.clearInterval(confettiRainTimer);\n"
+              "  confettiRainTimer=null;\n"
+              " }\n"
               " heartLayer.innerHTML='';"
           )
           if html.count(back_cleanup) != 1:
