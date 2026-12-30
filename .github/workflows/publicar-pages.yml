@@ -101,6 +101,87 @@ jobs:
               html
           )
 
+          confetti_css = """
+          .confetti-piece{
+            position:absolute;top:-20px;display:block;pointer-events:none;
+            width:7px;height:13px;border-radius:2px;opacity:0;
+            animation:confettiFall var(--confetti-duration,3.5s) linear forwards;
+            will-change:transform,opacity;
+          }
+          @keyframes confettiFall{
+            0%{transform:translate3d(0,-3vh,0) rotate(0deg);opacity:0}
+            10%{opacity:1}
+            100%{transform:translate3d(var(--confetti-drift),110vh,0) rotate(var(--confetti-spin));opacity:0}
+          }
+          """
+          if html.count("</style>") < 1:
+              raise SystemExit("Não foi possível localizar o CSS para inserir o confete.")
+          html = html.replace("</style>", confetti_css + "\\n</style>", 1)
+
+          confetti_js = """
+          let confettiRainTimer = null;
+          function createConfettiPiece(){
+            const piece = document.createElement("i");
+            piece.className = "confetti-piece";
+            piece.setAttribute("aria-hidden", "true");
+            const colors = ["#f4b6c8","#f4d68b","#b6d8c5","#b7c9ed","#e8a7de","#fff1ed"];
+            piece.style.left = (Math.random()*100) + "vw";
+            piece.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+            piece.style.width = (5+Math.random()*6) + "px";
+            piece.style.height = (9+Math.random()*9) + "px";
+            piece.style.setProperty("--confetti-drift", ((Math.random()-.5)*180) + "px");
+            piece.style.setProperty("--confetti-spin", ((Math.random()-.5)*900) + "deg");
+            piece.style.setProperty("--confetti-duration", (2.8+Math.random()*1.2) + "s");
+            heartLayer.appendChild(piece);
+            window.setTimeout(()=>piece.remove(), 4200);
+          }
+
+          function startConfettiRain(){
+            if(confettiRainTimer) window.clearInterval(confettiRainTimer);
+            const mobileMode = window.matchMedia("(max-width: 700px)").matches;
+            const endAt = Date.now() + 10000;
+            confettiRainTimer = window.setInterval(()=>{
+              if(Date.now() >= endAt){
+                window.clearInterval(confettiRainTimer);
+                confettiRainTimer = null;
+                heartLayer.querySelectorAll(".confetti-piece").forEach(piece=>piece.remove());
+                return;
+              }
+              const amount = mobileMode ? 3 : 7;
+              for(let i=0;i<amount;i++) createConfettiPiece();
+            }, mobileMode ? 180 : 120);
+          }
+          """
+          if html.count("function openLetter(){") != 1:
+              raise SystemExit("Não foi possível localizar a abertura da carta para inserir o confete.")
+          html = html.replace("function openLetter(){", confetti_js + "\\nfunction openLetter(){", 1)
+
+          if html.count("   startOneMinuteHearts();") != 1:
+              raise SystemExit("Não foi possível localizar a entrada da segunda página.")
+          html = html.replace(
+              "   startOneMinuteHearts();",
+              "   startOneMinuteHearts();\\n   startConfettiRain();",
+              1
+          )
+
+          back_cleanup = """ if(storyRainTimer){
+           window.clearInterval(storyRainTimer);
+           storyRainTimer=null;
+          }
+          heartLayer.innerHTML='';"""
+          back_cleanup_new = """ if(storyRainTimer){
+           window.clearInterval(storyRainTimer);
+           storyRainTimer=null;
+          }
+          if(confettiRainTimer){
+           window.clearInterval(confettiRainTimer);
+           confettiRainTimer=null;
+          }
+          heartLayer.innerHTML='';"""
+          if html.count(back_cleanup) != 1:
+              raise SystemExit("Não foi possível localizar a limpeza do botão de voltar.")
+          html = html.replace(back_cleanup, back_cleanup_new, 1)
+
           page.write_text(html, encoding="utf-8")
           for backup in (
               Path("index (2).html"),
