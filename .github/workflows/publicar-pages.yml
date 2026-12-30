@@ -116,7 +116,7 @@ jobs:
           """
           if html.count("</style>") < 1:
               raise SystemExit("Não foi possível localizar o CSS para inserir o confete.")
-          html = html.replace("</style>", confetti_css + "\\n</style>", 1)
+          html = html.replace("</style>", confetti_css + "\n</style>", 1)
 
           confetti_js = """
           let confettiRainTimer = null;
@@ -154,13 +154,13 @@ jobs:
           """
           if html.count("function openLetter(){") != 1:
               raise SystemExit("Não foi possível localizar a abertura da carta para inserir o confete.")
-          html = html.replace("function openLetter(){", confetti_js + "\\nfunction openLetter(){", 1)
+          html = html.replace("function openLetter(){", confetti_js + "\nfunction openLetter(){", 1)
 
           if html.count("   startOneMinuteHearts();") != 1:
               raise SystemExit("Não foi possível localizar a entrada da segunda página.")
           html = html.replace(
               "   startOneMinuteHearts();",
-              "   startOneMinuteHearts();\\n   startConfettiRain();",
+              "   startOneMinuteHearts();\n   startConfettiRain();",
               1
           )
 
