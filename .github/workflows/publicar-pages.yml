@@ -152,6 +152,12 @@ jobs:
           }
           """
           if html.count("function openLetter(){") != 1:
+              raise SystemExit("Não foi possível localizar a abertura da carta para iniciar a música.")
+          html = html.replace(
+              "function openLetter(){",
+              "function openLetter(){\n startInviteSong();",
+              1
+          )
               raise SystemExit("Não foi possível localizar a abertura da carta para inserir o confete.")
           html = html.replace("function openLetter(){", confetti_js + "\nfunction openLetter(){", 1)
 
