@@ -147,9 +147,8 @@ jobs:
                 heartLayer.querySelectorAll(".confetti-piece").forEach(piece=>piece.remove());
                 return;
               }
-              const amount = mobileMode ? 1 : 3;
-              for(let i=0;i<amount;i++) createConfettiPiece();
-            }, mobileMode ? 320 : 260);
+              createConfettiPiece();
+            }, 900);
           }
           """
           if html.count("function openLetter(){") != 1:
