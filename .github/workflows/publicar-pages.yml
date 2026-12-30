@@ -95,8 +95,8 @@ jobs:
              heartLayer.innerHTML='';
              return;
             }
-            for(let i=0;i<(mobileMode?2:5);i++)createHeart();
-           },mobileMode?420:190);
+            for(let i=0;i<(mobileMode?1:2);i++)createHeart();
+           },mobileMode?650:450);
           }""",
               html
           )
@@ -147,9 +147,9 @@ jobs:
                 heartLayer.querySelectorAll(".confetti-piece").forEach(piece=>piece.remove());
                 return;
               }
-              const amount = mobileMode ? 3 : 7;
+              const amount = mobileMode ? 1 : 3;
               for(let i=0;i<amount;i++) createConfettiPiece();
-            }, mobileMode ? 180 : 120);
+            }, mobileMode ? 320 : 260);
           }
           """
           if html.count("function openLetter(){") != 1:
