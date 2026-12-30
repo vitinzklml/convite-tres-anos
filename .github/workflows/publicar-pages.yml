@@ -86,14 +86,16 @@ jobs:
               r'function startOneMinuteHearts\(\)\s*\{\s*if\(storyRainTimer\)window\.clearInterval\(storyRainTimer\);\s*storyRainEnd=Date\.now\(\)\+60000;\s*storyRainTimer=window\.setInterval\(\(\)=>\{\s*for\(let i=0;i<5;i\+\+\)createHeart\(\);\s*if\(Date\.now\(\)>=storyRainEnd\)\{\s*window\.clearInterval\(storyRainTimer\);\s*storyRainTimer=null;\s*\}\s*\},190\);\s*\}',
               """function startOneMinuteHearts(){
            if(storyRainTimer)window.clearInterval(storyRainTimer);
-           storyRainEnd=Date.now()+60000;
+           storyRainEnd=Date.now()+10000;
            const mobileMode=window.matchMedia('(max-width: 700px)').matches;
            storyRainTimer=window.setInterval(()=>{
-            for(let i=0;i<(mobileMode?2:5);i++)createHeart();
             if(Date.now()>=storyRainEnd){
              window.clearInterval(storyRainTimer);
              storyRainTimer=null;
+             heartLayer.innerHTML='';
+             return;
             }
+            for(let i=0;i<(mobileMode?2:5);i++)createHeart();
            },mobileMode?420:190);
           }""",
               html
