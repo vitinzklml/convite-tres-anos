@@ -164,20 +164,24 @@ jobs:
               1
           )
 
-          back_cleanup = """ if(storyRainTimer){
-           window.clearInterval(storyRainTimer);
-           storyRainTimer=null;
-          }
-          heartLayer.innerHTML='';"""
-          back_cleanup_new = """ if(storyRainTimer){
-           window.clearInterval(storyRainTimer);
-           storyRainTimer=null;
-          }
-          if(confettiRainTimer){
-           window.clearInterval(confettiRainTimer);
-           confettiRainTimer=null;
-          }
-          heartLayer.innerHTML='';"""
+          back_cleanup = (
+              " if(storyRainTimer){\\n"
+              "  window.clearInterval(storyRainTimer);\\n"
+              "  storyRainTimer=null;\\n"
+              " }\\n"
+              " heartLayer.innerHTML='';"
+          )
+          back_cleanup_new = (
+              " if(storyRainTimer){\\n"
+              "  window.clearInterval(storyRainTimer);\\n"
+              "  storyRainTimer=null;\\n"
+              " }\\n"
+              " if(confettiRainTimer){\\n"
+              "  window.clearInterval(confettiRainTimer);\\n"
+              "  confettiRainTimer=null;\\n"
+              " }\\n"
+              " heartLayer.innerHTML='';"
+          )
           if html.count(back_cleanup) != 1:
               raise SystemExit("Não foi possível localizar a limpeza do botão de voltar.")
           html = html.replace(back_cleanup, back_cleanup_new, 1)
