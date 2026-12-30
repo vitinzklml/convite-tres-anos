@@ -23,6 +23,91 @@ jobs:
     steps:
       - name: Baixar arquivos do repositório
         uses: actions/checkout@v4
+      - name: Otimizar convite para celulares
+        run: |
+          python3 - <<'PY'
+          import base64
+          import re
+          from pathlib import Path
+
+          page = Path("index.html")
+          html = page.read_text(encoding="utf-8")
+          assets = Path("assets")
+          assets.mkdir(exist_ok=True)
+
+          photo_number = 0
+          def extract_photo(match):
+              global photo_number
+              photo_number += 1
+              target = assets / f"foto-{photo_number:02d}.webp"
+              target.write_bytes(base64.b64decode(match.group(1)))
+              return f'src="{target.as_posix()}" decoding="async"'
+
+          html, photo_count = re.subn(
+              r'src="data:image/webp;base64,([^"]+)"',
+              extract_photo,
+              html
+          )
+          if photo_count != 12:
+              raise SystemExit(f"Esperadas 12 fotos; encontradas {photo_count}.")
+
+          audio = re.search(r'src="data:audio/mpeg;base64,([^"]+)"', html)
+          if not audio:
+              raise SystemExit("A música original não foi encontrada.")
+          (assets / "oceano.mp3").write_bytes(base64.b64decode(audio.group(1)))
+          html = re.sub(
+              r'src="data:audio/mpeg;base64,[^"]+"',
+              'src="assets/oceano.mp3"',
+              html,
+              count=1
+          )
+          html = html.replace(
+              '<audio id="inviteSong" preload="auto" loop>',
+              '<audio id="inviteSong" preload="none" loop>'
+          )
+
+          html = re.sub(
+              r'function openingHeartBurst\(\)\s*\{\s*// Um impacto inicial de corações no instante em que a carta é aberta\.\s*for\(let i=0;i<100;i\+\+\) window\.setTimeout\(createHeart,i\*12\);\s*let batches=0;\s*const burst=window\.setInterval\(\(\)=>\{\s*for\(let i=0;i<7;i\+\+\)createHeart\(\);\s*batches\+\+;\s*if\(batches>=15\)window\.clearInterval\(burst\);\s*\},160\);\s*\}',
+              """function openingHeartBurst(){
+           // Mantém o efeito com menos partículas em celulares.
+           const mobileMode=window.matchMedia('(max-width: 700px)').matches;
+           const total=mobileMode?26:100;
+           for(let i=0;i<total;i++) window.setTimeout(createHeart,i*(mobileMode?30:12));
+           let batches=0;
+           const burst=window.setInterval(()=>{
+            for(let i=0;i<(mobileMode?2:7);i++)createHeart();
+            batches++;
+            if(batches>=(mobileMode?6:15))window.clearInterval(burst);
+           },mobileMode?280:160);
+          }""",
+              html
+          )
+          html = re.sub(
+              r'function startOneMinuteHearts\(\)\s*\{\s*if\(storyRainTimer\)window\.clearInterval\(storyRainTimer\);\s*storyRainEnd=Date\.now\(\)\+60000;\s*storyRainTimer=window\.setInterval\(\(\)=>\{\s*for\(let i=0;i<5;i\+\+\)createHeart\(\);\s*if\(Date\.now\(\)>=storyRainEnd\)\{\s*window\.clearInterval\(storyRainTimer\);\s*storyRainTimer=null;\s*\}\s*\},190\);\s*\}',
+              """function startOneMinuteHearts(){
+           if(storyRainTimer)window.clearInterval(storyRainTimer);
+           storyRainEnd=Date.now()+60000;
+           const mobileMode=window.matchMedia('(max-width: 700px)').matches;
+           storyRainTimer=window.setInterval(()=>{
+            for(let i=0;i<(mobileMode?2:5);i++)createHeart();
+            if(Date.now()>=storyRainEnd){
+             window.clearInterval(storyRainTimer);
+             storyRainTimer=null;
+            }
+           },mobileMode?420:190);
+          }""",
+              html
+          )
+
+          page.write_text(html, encoding="utf-8")
+          for backup in (
+              Path("index (2).html"),
+              Path("convite_tres_anos_com_oceano (1).html"),
+          ):
+              backup.unlink(missing_ok=True)
+
+          print(f"Convite otimizado: {photo_count} fotos externas e música separada.")
+          PY
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
         with:
